@@ -1,10 +1,12 @@
-# 梅花易數 Meihua Yishu
+# 观梅新说 Guanmei Xinshuo
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 [English](README.md) | [繁體中文](README.zh-TW.md)
 
 Meihua Yishu (梅花易數 / Plum Blossom Numerology / Plum Blossom I Ching) is a traditional Chinese I Ching divination method, attributed to Shao Yong (邵雍) of the Song Dynasty. This project provides a professional Meihua divination system as an AI Skill for Claude Code.
+
+> Guanmei Xinshuo is a non-commercial derivative of [muyen/meihua-yishu](https://github.com/muyen/meihua-yishu). It preserves attribution and the CC BY-NC-SA 4.0 license while adding auditable calculation modes and project-specific compatibility rules.
 
 > Also known as: 梅花易数 (Simplified Chinese), Mei Hua Yi Shu, Plum Blossom Oracle, 梅花心易
 
@@ -90,7 +92,7 @@ Compared to other I Ching methods:
 ## Project Structure
 
 ```
-meihua-yishu/
+guanmei-xinshuo/
 ├── SKILL.md                      # Main skill documentation
 ├── ETHICS.md                     # Ethical guidelines (English)
 ├── ETHICS.zh-TW.md              # Ethical guidelines (繁體中文)
@@ -117,16 +119,16 @@ meihua-yishu/
 
 Easy way: Paste this URL in Claude Code and say "Please install this skill":
 ```
-https://github.com/muyen/meihua-yishu
+https://github.com/YongHao2033/guanmei-xinshuo
 ```
 
 Manual way:
 ```bash
 # Personal skills (works across all projects)
-git clone https://github.com/muyen/meihua-yishu.git ~/.claude/skills/meihua-yishu
+git clone https://github.com/YongHao2033/guanmei-xinshuo.git ~/.claude/skills/guanmei-xinshuo
 
 # Or for a specific project
-git clone https://github.com/muyen/meihua-yishu.git .claude/skills/meihua-yishu
+git clone https://github.com/YongHao2033/guanmei-xinshuo.git .claude/skills/guanmei-xinshuo
 ```
 
 Once installed, mention divination keywords like "占卦", "起卦", or "meihua" — the skill will activate automatically.
@@ -157,8 +159,11 @@ python scripts/meihua_calc.py time-shichen
 # Cast hexagram using two numbers
 python scripts/meihua_calc.py num 6 8
 
-# Cast hexagram using three numbers (third is changing line)
+# Cast with the traditional total-number method
 python scripts/meihua_calc.py num 6 8 3
+
+# Reproduce Guanmei historical three-number cases (third number sets changing line)
+python scripts/meihua_calc.py num-legacy 6 8 3
 ```
 
 Example output:

@@ -9,6 +9,13 @@ Meihua Yishu (Plum Blossom Numerology) Calculator
 from datetime import datetime, date
 from typing import Tuple, Dict, Optional
 
+NUMBER_METHOD_TRADITIONAL_TOTAL = "traditional_total"
+NUMBER_METHOD_GUANMEI_LEGACY = "guanmei_legacy"
+NUMBER_METHODS = {
+    NUMBER_METHOD_TRADITIONAL_TOTAL,
+    NUMBER_METHOD_GUANMEI_LEGACY,
+}
+
 # 農曆數據表 (1900-2099)
 # 編碼格式：
 # - bit 16: 閏月是否為大月（30天=1，29天=0）
@@ -689,24 +696,39 @@ def qigua_by_gregorian_time_precise(year: int, month: int, day: int,
 
 
 def qigua_by_numbers(num1: int, num2: int, num3: Optional[int] = None,
-                     season: Optional[str] = None) -> Dict:
+                     season: Optional[str] = None,
+                     method: str = NUMBER_METHOD_TRADITIONAL_TOTAL) -> Dict:
     """以數字起卦。
 
-    動爻恆取「總數除六」（原書 卷一・數字占）：兩數則 (num1+num2)、三數則
-    (num1+num2+num3)。三數時只取 num3 是常見的今人簡法，非原書之法。
+    traditional_total：動爻取「總數除六」（原書 卷一・數字占）；兩數取
+    (num1+num2)，三數取 (num1+num2+num3)。
+
+    guanmei_legacy：動爻只取 num3 除六，用於復現觀梅新說既有三數案例。
+    此法必須提供第三數，且不得與 traditional_total 的案例混用。
 
     season 為占時時令。數字本身不含日期，故由 qigua_by_numbers_at 代入——只
     用來輸出【卦氣旺衰】，絕不參與上下卦與動爻之數。不給則該節從缺。
     """
     upper_gua = num_to_gua(num1)
     lower_gua = num_to_gua(num2)
-    total = num1 + num2 + (num3 if num3 is not None else 0)
-    dong_yao = num_to_yao(total)
+
+    if method == NUMBER_METHOD_TRADITIONAL_TOTAL:
+        moving_number = num1 + num2 + (num3 if num3 is not None else 0)
+        dong_yao = num_to_yao(moving_number)
+        dong_expr = f"({num1}+{num2}) mod 6 = {dong_yao}" if num3 is None \
+            else f"({num1}+{num2}+{num3}) mod 6 = {dong_yao}"
+    elif method == NUMBER_METHOD_GUANMEI_LEGACY:
+        if num3 is None:
+            raise ValueError("guanmei_legacy 必須提供第三個數字")
+        dong_yao = num_to_yao(num3)
+        dong_expr = f"{num3} mod 6 = {dong_yao}（第三數）"
+    else:
+        allowed = ", ".join(sorted(NUMBER_METHODS))
+        raise ValueError(f"未知數字卦方法：{method}；可用方法：{allowed}")
 
     result = _analyze_hexagram(upper_gua, lower_gua, dong_yao, season)
-    dong_expr = f"({num1}+{num2}) mod 6 = {dong_yao}" if num3 is None \
-        else f"({num1}+{num2}+{num3}) mod 6 = {dong_yao}"
     result["計算過程"] = {
+        "起卦方法": method,
         "第一數": f"{num1} → {num1} mod 8 = {upper_gua} → {BAGUA[upper_gua]['name']}",
         "第二數": f"{num2} → {num2} mod 8 = {lower_gua} → {BAGUA[lower_gua]['name']}",
         "動爻": dong_expr,
@@ -716,7 +738,8 @@ def qigua_by_numbers(num1: int, num2: int, num3: Optional[int] = None,
 
 def qigua_by_numbers_at(year: int, month: int, day: int, hour: int,
                         num1: int, num2: int,
-                        num3: Optional[int] = None) -> Dict:
+                        num3: Optional[int] = None,
+                        method: str = NUMBER_METHOD_TRADITIONAL_TOTAL) -> Dict:
     """數字起卦 + 占時（西曆），使【卦氣旺衰】可用。
 
     卦氣旺衰只需月令，與起卦之數無關：日期不入上下卦、不入動爻，僅用來定時令。
@@ -726,8 +749,11 @@ def qigua_by_numbers_at(year: int, month: int, day: int, hour: int,
     lunar_year, lunar_month, lunar_day, is_leap = gregorian_to_lunar(year, month, day)
     l_year, l_month, l_day, leap, rolled = _apply_zishi(
         lunar_year, lunar_month, lunar_day, hour, is_leap)
-    result = qigua_by_numbers(num1, num2, num3,
-                              get_season(l_year, l_month, l_day, leap))
+    result = qigua_by_numbers(
+        num1, num2, num3,
+        get_season(l_year, l_month, l_day, leap),
+        method,
+    )
     lunar_text, _ = _lunar_display(lunar_year, lunar_month, lunar_day, hour, is_leap)
     note = (f"西曆{year}年{month}月{day}日{hour}時（農曆{lunar_text}）"
             "——僅定時令（卦氣旺衰），不入起卦之數")
@@ -840,15 +866,21 @@ if __name__ == "__main__":
             hour = int(sys.argv[5]) if len(sys.argv) > 5 else datetime.now().hour
             result = qigua_by_gregorian_time(year, month, day, hour)
             print(f"\n起卦時間：西曆 {year}年{month}月{day}日 {hour}時")
-        elif sys.argv[1] == "num" and len(sys.argv) >= 4:
+        elif sys.argv[1] in ("num", "num-legacy") and len(sys.argv) >= 4:
             num1 = int(sys.argv[2])
             num2 = int(sys.argv[3])
             num3 = int(sys.argv[4]) if len(sys.argv) > 4 else None
+            method = (NUMBER_METHOD_GUANMEI_LEGACY
+                      if sys.argv[1] == "num-legacy"
+                      else NUMBER_METHOD_TRADITIONAL_TOTAL)
+            if method == NUMBER_METHOD_GUANMEI_LEGACY and num3 is None:
+                print("num-legacy 必須提供三個數字")
+                sys.exit(1)
             # 占時取執行當下：此腳本在占卜當時、在占者機器上跑，now() 就是占時，
             # 與 time 模式同一來源。日期只定時令，不入起卦之數。
             now = datetime.now()
             result = qigua_by_numbers_at(now.year, now.month, now.day, now.hour,
-                                         num1, num2, num3)
+                                         num1, num2, num3, method)
             print(f"\n占時：{now.strftime('%Y年%m月%d日 %H時')}（僅供卦氣旺衰）")
         elif sys.argv[1] == "convert" and len(sys.argv) >= 5:
             year = int(sys.argv[2])
@@ -864,7 +896,8 @@ if __name__ == "__main__":
             print("  python meihua_calc.py time-shichen             # 當前時間起卦（傳統時辰精度）")
             print("  python meihua_calc.py gregorian 2024 1 18 14   # 以西曆日期起卦")
             print("  python meihua_calc.py lunar 2024 12 8 14       # 以農曆日期起卦")
-            print("  python meihua_calc.py num 6 8 9                # 以數字起卦")
+            print("  python meihua_calc.py num 6 8 9                # 原書總數法")
+            print("  python meihua_calc.py num-legacy 6 8 9         # 觀梅既有案例法")
             print("  python meihua_calc.py convert 2024 1 18        # 僅轉換日期")
             sys.exit(1)
     else:
