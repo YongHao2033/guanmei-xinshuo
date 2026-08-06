@@ -168,6 +168,45 @@ class TestQiguaEndToEnd(unittest.TestCase):
         r = mc.qigua_by_numbers(6, 8, 9)         # (6+8+9)=23, 23%6=5
         self.assertEqual(r["本卦"]["動爻"], "第5爻")
         self.assertIn("(6+8+9)", r["計算過程"]["動爻"])
+        self.assertEqual(
+            r["計算過程"]["起卦方法"],
+            mc.NUMBER_METHOD_TRADITIONAL_TOTAL,
+        )
+
+    def test_guanmei_legacy_uses_third_number(self):
+        r = mc.qigua_by_numbers(
+            6, 8, 9,
+            method=mc.NUMBER_METHOD_GUANMEI_LEGACY,
+        )
+        self.assertEqual(r["本卦"]["動爻"], "第3爻")
+        self.assertEqual(
+            r["計算過程"]["起卦方法"],
+            mc.NUMBER_METHOD_GUANMEI_LEGACY,
+        )
+        self.assertIn("9 mod 6", r["計算過程"]["動爻"])
+
+    def test_guanmei_legacy_requires_three_numbers(self):
+        with self.assertRaisesRegex(ValueError, "必須提供第三個數字"):
+            mc.qigua_by_numbers(
+                6, 8,
+                method=mc.NUMBER_METHOD_GUANMEI_LEGACY,
+            )
+
+    def test_unknown_number_method_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "未知數字卦方法"):
+            mc.qigua_by_numbers(6, 8, 9, method="silent_guess")
+
+    def test_historical_case_differs_only_by_explicit_method(self):
+        traditional = mc.qigua_by_numbers(14, 7, 19)
+        legacy = mc.qigua_by_numbers(
+            14, 7, 19,
+            method=mc.NUMBER_METHOD_GUANMEI_LEGACY,
+        )
+        self.assertEqual(traditional["本卦"]["名稱"], "水山蹇")
+        self.assertEqual(legacy["本卦"]["名稱"], "水山蹇")
+        self.assertEqual(traditional["本卦"]["動爻"], "第4爻")
+        self.assertEqual(legacy["本卦"]["動爻"], "第1爻")
+        self.assertNotEqual(traditional["變卦"], legacy["變卦"])
 
     def test_numbers_with_date_add_wangshuai_but_not_change_the_hexagram(self):
         # 占時只定時令。若日期漏進起卦之數，本卦或動爻就會與無日期版本不同——
@@ -179,6 +218,17 @@ class TestQiguaEndToEnd(unittest.TestCase):
         self.assertNotIn("卦氣旺衰", plain)
         self.assertEqual(dated["卦氣旺衰"]["時令"], "冬（水旺）")
         self.assertIn("不入起卦之數", dated["計算過程"]["占時"])
+
+    def test_numbers_with_date_preserve_explicit_method(self):
+        r = mc.qigua_by_numbers_at(
+            2026, 1, 20, 14, 14, 7, 19,
+            method=mc.NUMBER_METHOD_GUANMEI_LEGACY,
+        )
+        self.assertEqual(r["本卦"]["動爻"], "第1爻")
+        self.assertEqual(
+            r["計算過程"]["起卦方法"],
+            mc.NUMBER_METHOD_GUANMEI_LEGACY,
+        )
 
     def test_numbers_at_23h_takes_the_next_lunar_day(self):
         # 日始於子時：數字卦的占時也走同一條推日規則，否則同一時刻的時間卦與

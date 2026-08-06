@@ -1,0 +1,4 @@
+interface:
+  display_name: "观梅新说"
+  short_description: "使用双算法进行可审计的梅花易数起卦、解卦、来源追溯与行动建议"
+  default_prompt: "Use $guanmei-xinshuo 对三个数字起卦，明确算法与来源，并给出简明可审计的解读。"

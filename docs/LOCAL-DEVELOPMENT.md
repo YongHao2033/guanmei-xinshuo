@@ -6,7 +6,7 @@
 
 ## Python 环境
 
-仓库当前计算和核心测试只使用 Python 标准库。本地隔离环境已经建立在 .venv，且该目录已被 Git 忽略。
+仓库当前计算和核心测试只使用 Python 标准库。本地隔离环境已经建立在 .venv，且该目录已被 Git 忽略。Skill 官方校验器使用 PyYAML；它只安装在该隔离环境中。
 
 激活环境：
 
@@ -26,9 +26,13 @@
 
     python tests/test_lunar_conversion.py
 
-运行当前上游数字卦：
+运行原书总数法：
 
     python scripts/meihua_calc.py num 14 7 19
+
+运行观梅历史兼容法：
+
+    python scripts/meihua_calc.py num-legacy 14 7 19
 
 运行公历转农历：
 
@@ -47,4 +51,9 @@
 
 ## 当前阶段
 
-第一阶段只建立可复现基线，不修改原算法。下一阶段将在保持 traditional_total 行为不变的前提下，增加 guanmei_legacy 模式、结构化结果和对应回归测试。
+第一阶段本地基线已经建立。双算法已在开发分支实现：
+
+- traditional_total 保持当前上游行为。
+- guanmei_legacy 复现观梅新说既有三数字案例。
+- 两种方法都会写入结构化计算过程，不允许静默切换。
+- Skill 元数据位于 agents/openai.yaml。

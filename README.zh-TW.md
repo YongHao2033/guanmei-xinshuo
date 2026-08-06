@@ -1,10 +1,12 @@
-# 梅花易數 Meihua Yishu
+# 觀梅新說 Guanmei Xinshuo
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 **[English](README.md)** | **[繁體中文](README.zh-TW.md)**
 
 **梅花易數**（Meihua Yishu / Plum Blossom Numerology / Plum Blossom I Ching）是相傳為宋代邵雍（邵康節）所創的中國傳統易學占卜術。此專案提供一個專業的梅花易數占卜系統，可作為 **Claude Code 的 Skill** 使用。
+
+> 觀梅新說是 [muyen/meihua-yishu](https://github.com/muyen/meihua-yishu) 的非商業衍生版本，保留署名與 CC BY-NC-SA 4.0 授權，並增加可稽核的雙數字卦方法與歷史案例相容規則。
 
 > **其他名稱：** 梅花易数（簡體）、Mei Hua Yi Shu、Plum Blossom Oracle、梅花心易
 
@@ -83,7 +85,7 @@
 ## 專案結構
 
 ```
-meihua-yishu/
+guanmei-xinshuo/
 ├── SKILL.md                      # 主要技能說明文件
 ├── ETHICS.md                     # 占卜倫理指引（English）
 ├── ETHICS.zh-TW.md              # 占卜倫理指引（繁體中文）
@@ -110,16 +112,16 @@ meihua-yishu/
 
 **簡單方式：** 在 Claude Code 中貼上網址，然後說「請幫我安裝這個 skill」：
 ```
-https://github.com/muyen/meihua-yishu
+https://github.com/YongHao2033/guanmei-xinshuo
 ```
 
 **手動方式：**
 ```bash
 # 個人技能（適用於所有專案）
-git clone https://github.com/muyen/meihua-yishu.git ~/.claude/skills/meihua-yishu
+git clone https://github.com/YongHao2033/guanmei-xinshuo.git ~/.claude/skills/guanmei-xinshuo
 
 # 或針對特定專案
-git clone https://github.com/muyen/meihua-yishu.git .claude/skills/meihua-yishu
+git clone https://github.com/YongHao2033/guanmei-xinshuo.git .claude/skills/guanmei-xinshuo
 ```
 
 安裝後，提及占卜相關詞彙如「占卦」、「起卦」、「梅花易數」，技能會自動啟用。
@@ -150,8 +152,11 @@ python scripts/meihua_calc.py time-shichen
 # 以數字起卦（兩個數字）
 python scripts/meihua_calc.py num 6 8
 
-# 以數字起卦（三個數字，第三個為動爻）
+# 原書總數法：三個數字相加後定動爻
 python scripts/meihua_calc.py num 6 8 3
+
+# 觀梅歷史相容法：第三個數字單獨定動爻
+python scripts/meihua_calc.py num-legacy 6 8 3
 ```
 
 輸出範例：
